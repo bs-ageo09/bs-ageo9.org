@@ -1,7 +1,8 @@
 <template>
   <div id="plan">
     <h3>年間計画書</h3>
-    <div v-for="doc in docs" :key="doc.name">
+    <LoadingIndicator v-if="status === 'pending'"/>
+    <div v-for="doc in docs" v-else :key="doc.name">
       <p>
         <a :href=doc.link>{{ doc.name }}</a>
       </p>
@@ -10,6 +11,8 @@
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 const getData = async (key) => {
   const base = runtimeConfig.public.backendApi
@@ -24,7 +27,7 @@ const getData = async (key) => {
   }
 }
 
-const { data: docs } = await useAsyncData('plan-docs', async () => {
+const { data: docs, status } = useAsyncData('plan-docs', async () => {
   const response = await Promise.all([
     getData('plan_vbs'),
     getData('plan_cs'),
@@ -37,7 +40,7 @@ const { data: docs } = await useAsyncData('plan-docs', async () => {
     { name: 'ボーイ隊', link: response[2] },
     { name: 'ベンチャー隊', link: response[3] }
   ]
-}, { default: () => [] })
+}, { lazy: true, default: () => [] })
 </script>
 
 <style>

@@ -1,7 +1,8 @@
 <template>
   <div id="information">
     <h2>ご案内</h2>
-    <div v-for="(event, index) in events" :key="index">
+    <LoadingIndicator v-if="eventsStatus === 'pending'"/>
+    <div v-for="(event, index) in events" v-else :key="index">
       <h3>{{ event.event_name }}のお知らせ</h3>
       <h4>{{ event.heading }}</h4>
       <p>{{ event.date }}</p>
@@ -17,7 +18,11 @@
         <iframe class="doc" :src='`${event.doc_preview}#page=1`' height="700" width="500" frameborder="0"/>
       </p>
     </div>
-    <template v-if="recruitment_pdf">
+    <template v-if="recruitmentStatus === 'pending'">
+      <h3>募集案内</h3>
+      <LoadingIndicator/>
+    </template>
+    <template v-else-if="recruitment_pdf">
       <h3>募集案内</h3>
       <p>
         <a :href="recruitment_pdf">こちら</a>からスカウト募集チラシをご覧になれます
@@ -53,6 +58,8 @@
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 
 const getData = async (type, key) => {
@@ -67,15 +74,15 @@ const getData = async (type, key) => {
   }
 }
 
-const { data: events } = await useAsyncData('events', async () => {
+const { data: events, status: eventsStatus } = useAsyncData('events', async () => {
   const res = await getData('event', '')
   return Array.isArray(res) ? res : []
-}, { default: () => [] })
+}, { lazy: true, default: () => [] })
 
-const { data: recruitment_pdf } = await useAsyncData('recruitment-pdf', async () => {
+const { data: recruitment_pdf, status: recruitmentStatus } = useAsyncData('recruitment-pdf', async () => {
   const res = await getData('other', 'recruitment_pdf')
   return res?.val ?? ''
-}, { default: () => '' })
+}, { lazy: true, default: () => '' })
 </script>
 
 <style>

@@ -1,7 +1,8 @@
 <template>
   <div id="paper">
     <h3>機関紙「スカウトだより」</h3>
-    <div v-for="(paper, index) in papers" :key="index">
+    <LoadingIndicator v-if="status === 'pending'"/>
+    <div v-for="(paper, index) in papers" v-else :key="index">
       <p>
         <a :href=paper.link>{{ paper.name }}</a>
       </p>
@@ -10,6 +11,8 @@
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 const getData = async () => {
   const base = runtimeConfig.public.backendApi
@@ -24,7 +27,7 @@ const getData = async () => {
   }
 }
 
-const { data: papers } = await useAsyncData('papers', getData, { default: () => [] })
+const { data: papers, status } = useAsyncData('papers', getData, { lazy: true, default: () => [] })
 </script>
 
 <style>

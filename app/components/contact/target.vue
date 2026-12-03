@@ -11,7 +11,12 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(row, index) in rows" :key="index">
+        <tr v-if="status === 'pending'">
+          <td colspan="5">
+            <LoadingIndicator/>
+          </td>
+        </tr>
+        <tr v-for="(row, index) in rows" v-else :key="index">
           <th scope="row">{{ row.rank }}</th>
           <td>{{ row.name }}</td>
           <td>{{ row.name_hira }}</td>
@@ -24,6 +29,8 @@
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 const getData = async () => {
   const base = runtimeConfig.public.backendApi
@@ -38,7 +45,7 @@ const getData = async () => {
   }
 }
 
-const { data: rows } = await useAsyncData('address', getData, { default: () => [] })
+const { data: rows, status } = useAsyncData('address', getData, { lazy: true, default: () => [] })
 </script>
 
 <style>
