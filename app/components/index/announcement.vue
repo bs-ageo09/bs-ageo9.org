@@ -1,11 +1,14 @@
 <template>
   <div id="announcement">
     <h2>イベント報告</h2>
-    <iframe v-if="path" :src='`${path}#page=1`' height="400" frameborder="0"/>
+    <LoadingIndicator v-if="status === 'pending'"/>
+    <iframe v-else-if="path" :src='`${path}#page=1`' height="400" frameborder="0"/>
   </div>
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 const getData = async () => {
   const base = runtimeConfig.public.backendApi
@@ -20,7 +23,7 @@ const getData = async () => {
   }
 }
 
-const { data: path } = await useAsyncData('announcement-pdf', getData, { default: () => '' })
+const { data: path, status } = useAsyncData('announcement-pdf', getData, { lazy: true, default: () => '' })
 </script>
 
 <style>

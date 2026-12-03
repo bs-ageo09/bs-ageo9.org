@@ -9,12 +9,15 @@
       <p>夏キャンプ</p>
     </div>
     <h3>資料</h3>
-    <p><a :href='path'>年間計画書</a></p>
+    <LoadingIndicator v-if="status === 'pending'"/>
+    <p v-else><a :href='path'>年間計画書</a></p>
     <p>活動報告</p>
   </div>
 </template>
 
 <script setup>
+import LoadingIndicator from '@/components/LoadingIndicator'
+
 const runtimeConfig = useRuntimeConfig()
 const getData = async () => {
   const base = runtimeConfig.public.backendApi
@@ -29,7 +32,7 @@ const getData = async () => {
   }
 }
 
-const { data: path } = await useAsyncData('plan-bs', getData, { default: () => '' })
+const { data: path, status } = useAsyncData('plan-bs', getData, { lazy: true, default: () => '' })
 </script>
 
 <style>
