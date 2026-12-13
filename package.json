@@ -31,9 +31,9 @@
     "eslint": "^10.16.0",
     "esbuild": "^0.28.1",
     "nuxt": "^4.7.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   },
   "overrides": {
     "esbuild": "^0.28.1",
