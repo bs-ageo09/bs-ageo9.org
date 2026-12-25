@@ -1,0 +1,38 @@
+name: auto-assign
+
+# issue・PRの作成時に担当者を自動でアサインする。
+# GitHubの仕様上チームはassigneeに指定できず、GITHUB_TOKENではチームのメンバーも取得できないため、
+# hp チームのメンバーを ASSIGNEES に列挙する（メンバー変更時はここも更新する）。
+# チームへのレビュー依頼は .github/CODEOWNERS で行う。
+on:
+  issues:
+    types: [ opened ]
+  # forkやdependabotのPRでも書き込み権限が必要なため pull_request_target を使う。
+  # PR側のコードを権限付きで実行しないよう、このワークフローではcheckoutしないこと。
+  pull_request_target:
+    types: [ opened ]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  assign:
+    name: assign hp members
+    runs-on: ubuntu-latest
+    # 作成時に担当者が指定されている場合は上書きしない
+    if: ${{ !(github.event.issue || github.event.pull_request).assignees[0] }}
+
+    steps:
+    - name: assign
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # スペース区切りのGitHubユーザー名（1件あたり最大10人）
+        ASSIGNEES: limit7412
+        NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        args=()
+        for user in $ASSIGNEES; do
+          args+=(-f "assignees[]=$user")
+        done
+        gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" "${args[@]}" --jq '[.assignees[].login]'
